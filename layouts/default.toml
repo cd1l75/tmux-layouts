@@ -1,0 +1,21 @@
+[layout]
+name = "default"
+version = 1
+
+[session]
+name = "dev"
+
+[env]
+required = ["HOME", "PATH", "USER"]
+
+[[windows]]
+name = "editor"
+command = "nvim"
+
+[[windows]]
+name = "shell"
+command = ""
+
+[[windows]]
+name = "logs"
+command = "tail -f /tmp/app.log"
