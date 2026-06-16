@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+LIB_DIR="$(cd -- "$SCRIPT_DIR/../lib" && pwd)"
+# shellcheck source=../lib/layouts.sh
+. "$LIB_DIR/layouts.sh"
+
+layout_path="$SCRIPT_DIR/../layouts/default.toml"
+[[ -f "$layout_path" ]] || die "layout not found: $layout_path"
+parse_layout "$layout_path"
+printf 'layout: %s\nsession: %s\n' "$LAYOUT_NAME" "$LAYOUT_SESSION"
