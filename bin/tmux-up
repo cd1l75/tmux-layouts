@@ -6,7 +6,73 @@ LIB_DIR="$(cd -- "$SCRIPT_DIR/../lib" && pwd)"
 # shellcheck source=../lib/layouts.sh
 . "$LIB_DIR/layouts.sh"
 
+usage() {
+  cat <<'USAGE'
+usage: tmux-up [--layout PATH] [--session NAME] [--dry-run] [--list] [--check-env] [--help]
+
+Build a tmux session from a versioned layout file.
+USAGE
+}
+
 layout_path="$SCRIPT_DIR/../layouts/default.toml"
+session_override=""
+dry_run=0
+list_only=0
+check_env_only=0
+
+while (($#)); do
+  case "$1" in
+    --layout)
+      [[ $# -ge 2 ]] || die "missing value for --layout"
+      layout_path="$2"
+      shift 2
+      ;;
+    --session)
+      [[ $# -ge 2 ]] || die "missing value for --session"
+      session_override="$2"
+      shift 2
+      ;;
+    --dry-run) dry_run=1; shift ;;
+    --list) list_only=1; shift ;;
+    --check-env) check_env_only=1; shift ;;
+    --help) usage; exit 0 ;;
+    *) die "unknown argument: $1" ;;
+  esac
+done
+
 [[ -f "$layout_path" ]] || die "layout not found: $layout_path"
 parse_layout "$layout_path"
-printf 'layout: %s\nsession: %s\n' "$LAYOUT_NAME" "$LAYOUT_SESSION"
+session_name="${session_override:-$LAYOUT_SESSION}"
+
+if ((check_env_only)); then
+  audit_env "${ENV_REQUIRED[@]}" || exit 1
+  printf 'environment ok\n'
+  exit 0
+fi
+
+if ((list_only)); then
+  printf 'layout: %s\nsession: %s\n' "$LAYOUT_NAME" "$session_name"
+  for index in "${!WINDOW_NAMES[@]}"; do
+    printf 'window: %s\n' "${WINDOW_NAMES[$index]}"
+  done
+  exit 0
+fi
+
+audit_env "${ENV_REQUIRED[@]}" || exit 1
+
+if ((dry_run)); then
+  printf 'tmux new-session -d -s %s -n %s\n' "$session_name" "${WINDOW_NAMES[0]}"
+  for index in "${!WINDOW_NAMES[@]}"; do
+    name="${WINDOW_NAMES[$index]}"
+    command="${WINDOW_COMMANDS[$index]}"
+    if ((index > 0)); then
+      printf 'tmux new-window -t %s -n %s\n' "$session_name" "$name"
+    fi
+    if [[ -n "$command" ]]; then
+      printf 'tmux send-keys -t %s:%s %q C-m\n' "$session_name" "$name" "$command"
+    fi
+  done
+  exit 0
+fi
+
+bootstrap_session "$session_name"
