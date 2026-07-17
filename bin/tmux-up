@@ -43,6 +43,7 @@ done
 [[ -f "$layout_path" ]] || die "layout not found: $layout_path"
 parse_layout "$layout_path"
 session_name="${session_override:-$LAYOUT_SESSION}"
+[[ -n "$session_name" ]] || die "session name is empty"
 
 if ((check_env_only)); then
   audit_env "${ENV_REQUIRED[@]}" || exit 1
