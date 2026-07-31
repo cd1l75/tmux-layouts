@@ -1,0 +1,17 @@
+[layout]
+name = "audit"
+version = 1
+
+[session]
+name = "audit"
+
+[env]
+required = ["HOME", "PATH", "TMUX_UP_AUDIT"]
+
+[[windows]]
+name = "checks"
+command = "env | sort"
+
+[[windows]]
+name = "shell"
+command = ""
