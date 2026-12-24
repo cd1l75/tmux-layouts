@@ -31,6 +31,11 @@ assert_eq "${ENV_REQUIRED[0]}" "HOME"
 assert_eq "${ENV_REQUIRED[1]}" "PATH"
 assert_eq "${ENV_REQUIRED[2]}" "USER"
 
+parse_layout "$SCRIPT_DIR/../layouts/audit.toml"
+assert_eq "$LAYOUT_NAME" "audit"
+assert_eq "$LAYOUT_SESSION" "audit"
+assert_eq "${ENV_REQUIRED[2]}" "TMUX_UP_AUDIT"
+
 if audit_env PATH TMUX_UP_MISSING_TEST 2>/dev/null; then
   fail "missing environment variable was accepted"
 fi
