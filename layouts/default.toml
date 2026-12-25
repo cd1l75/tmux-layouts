@@ -1,13 +1,17 @@
+# Session layout metadata
 [layout]
 name = "default"
 version = 1
 
+# Session name used when --session is omitted
 [session]
 name = "dev"
 
+# Variables audited before tmux commands run
 [env]
 required = ["HOME", "PATH", "USER"]
 
+# Windows are created in order
 [[windows]]
 name = "editor"
 command = "nvim"
